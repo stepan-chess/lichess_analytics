@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Lichess Stats: Updated</title>
+    <style>
+        /* --- ЦВЕТОВЫЕ ПЕРЕМЕННЫЕ --- */
+        :root {
+            /* 1. Monochrome (Original) */
+            --bg-body: #f0f0f0; --text-main: #111; --bg-container: #fff; --border-main: #000;
+            --shadow: rgba(0,0,0,0.2); --input-bg: #fafafa; --input-border: #ccc;
+            --btn-bg: #000; --btn-text: #fff; --btn-hover-bg: #fff; --btn-hover-text: #000;
+            --item-hover: #f9f9f9; --win-border: #000; --loss-border: #ccc; --draw-border: #eee;
+            --win-text: #000; --loss-text: #999; --draw-text: #777;
+            --online-color: #28a745; --offline-color: #6c757d;
+        }
+
+        /* 2. Terminal Green (Dark Black + Calm Green) - ЦВЕТ ИЗМЕНЕН */
+        [data-theme="dark-green"] {
+            --bg-body: #050505; 
+            --text-main: #00c000; /* Более темный, спокойный зеленый */
+            --bg-container: #000000; 
+            --border-main: #008800; /* Темно-зеленая рамка */
+            --shadow: rgba(0, 150, 0, 0.1); 
+            --input-bg: #0a0a0a; 
+            --input-border: #004400;
+            --btn-bg: #003300; 
+            --btn-text: #00c000; 
+            --btn-hover-bg: #00c000; 
+            --btn-hover-text: #000000;
+            --item-hover: #0f0f0f; 
+            --win-border: #00c000; 
+            --loss-border: #550000; 
+            --draw-border: #004400;
+            --win-text: #00c000; 
+            --loss-text: #aa4444; 
+            --draw-text: #006600;
+            --online-color: #00c000; 
+            --offline-color: #333;
+        }
+
+        /* Остальные темы */
+        [data-theme="midnight"] { --bg-body: #0f172a; --text-main: #e2e8f0; --bg-container: #1e293b; --border-main: #3b82f6; --shadow: rgba(0,0,0,0.5); --input-bg: #334155; --input-border: #475569; --btn-bg: #3b82f6; --btn-text: #fff; --btn-hover-bg: #60a5fa; --btn-hover-text: #000; --item-hover: #334155; --win-border: #3b82f6; --loss-border: #ef4444; --draw-border: #94a3b8; --win-text: #60a5fa; --loss-text: #f87171; --draw-text: #cbd5e1; }
+        [data-theme="forest"] { --bg-body: #1a2f1a; --text-main: #d1e7dd; --bg-container: #263e26; --border-main: #4caf50; --shadow: rgba(0,0,0,0.5); --input-bg: #355235; --input-border: #557a55; --btn-bg: #4caf50; --btn-text: #fff; --btn-hover-bg: #81c784; --btn-hover-text: #000; --item-hover: #2f4f2f; --win-border: #66bb6a; --loss-border: #a5d6a7; --draw-border: #81c784; --win-text: #a5d6a7; --loss-text: #557a55; --draw-text: #81c784; }
+        [data-theme="sepia"] { --bg-body: #f4ecd8; --text-main: #5b4636; --bg-container: #fffbf0; --border-main: #8d6e63; --shadow: rgba(91, 70, 54, 0.2); --input-bg: #fdf5e6; --input-border: #d7ccc8; --btn-bg: #5d4037; --btn-text: #fff; --btn-hover-bg: #8d6e63; --btn-hover-text: #fff; --item-hover: #fff3e0; --win-border: #5d4037; --loss-border: #bcaaa4; --draw-border: #a1887f; --win-text: #3e2723; --loss-text: #8d6e63; --draw-text: #6d4c41; }
+        [data-theme="cyberpunk"] { --bg-body: #050505; --text-main: #0ff; --bg-container: #111; --border-main: #f0f; --shadow: rgba(255, 0, 255, 0.4); --input-bg: #222; --input-border: #0ff; --btn-bg: #f0f; --btn-text: #000; --btn-hover-bg: #0ff; --btn-hover-text: #000; --item-hover: #1a1a1a; --win-border: #0f0; --loss-border: #f00; --draw-border: #ff0; --win-text: #0f0; --loss-text: #f00; --draw-text: #ff0; }
+        [data-theme="ocean"] { --bg-body: #e0f7fa; --text-main: #006064; --bg-container: #fff; --border-main: #00bcd4; --shadow: rgba(0, 188, 212, 0.2); --input-bg: #e0f2f1; --input-border: #4dd0e1; --btn-bg: #00bcd4; --btn-text: #fff; --btn-hover-bg: #0097a7; --btn-hover-text: #fff; --item-hover: #e1f5fe; --win-border: #00acc1; --loss-border: #b2ebf2; --draw-border: #80deea; --win-text: #006064; --loss-text: #4dd0e1; --draw-text: #0097a7; }
+        [data-theme="dracula"] { --bg-body: #282a36; --text-main: #f8f8f2; --bg-container: #44475a; --border-main: #bd93f9; --shadow: rgba(0,0,0,0.5); --input-bg: #6272a4; --input-border: #bd93f9; --btn-bg: #ff79c6; --btn-text: #282a36; --btn-hover-bg: #bd93f9; --btn-hover-text: #fff; --item-hover: #282a36; --win-border: #50fa7b; --loss-border: #ff5555; --draw-border: #f1fa8c; --win-text: #50fa7b; --loss-text: #ff5555; --draw-text: #f1fa8c; }
+        [data-theme="crimson"] { --bg-body: #2b0a0a; --text-main: #ffd1d1; --bg-container: #4a1212; --border-main: #ff4d4d; --shadow: rgba(255, 0, 0, 0.2); --input-bg: #661a1a; --input-border: #ff8080; --btn-bg: #ff0000; --btn-text: #fff; --btn-hover-bg: #ff6666; --btn-hover-text: #000; --item-hover: #5c1818; --win-border: #ffcccc; --loss-border: #cc0000; --draw-border: #ff6666; --win-text: #fff; --loss-text: #ff9999; --draw-text: #ffb3b3; }
+        [data-theme="solar-light"] { --bg-body: #fdf6e3; --text-main: #657b83; --bg-container: #eee8d5; --border-main: #b58900; --shadow: rgba(0,0,0,0.1); --input-bg: #fff; --input-border: #93a1a1; --btn-bg: #b58900; --btn-text: #fff; --btn-hover-bg: #cb4b16; --btn-hover-text: #fff; --item-hover: #fdf6e3; --win-border: #859900; --loss-border: #dc322f; --draw-border: #2aa198; --win-text: #859900; --loss-text: #dc322f; --draw-text: #2aa198; }
+        [data-theme="high-contrast"] { --bg-body: #fff; --text-main: #000; --bg-container: #fff; --border-main: #000; --shadow: none; --input-bg: #fff; --input-border: #000; --btn-bg: #000; --btn-text: #fff; --btn-hover-bg: #fff; --btn-hover-text: #000; --item-hover: #fff; --win-border: #000; --loss-border: #000; --draw-border: #000; --win-text: #000; --loss-text: #000; --draw-text: #000; }
+        [data-theme="royal"] { --bg-body: #240046; --text-main: #e0aaff; --bg-container: #3c096c; --border-main: #9d4edd; --shadow: rgba(0,0,0,0.5); --input-bg: #5a189a; --input-border: #7b2cbf; --btn-bg: #e0aaff; --btn-text: #240046; --btn-hover-bg: #c77dff; --btn-hover-text: #000; --item-hover: #240046; --win-border: #e0aaff; --loss-border: #5a189a; --draw-border: #9d4edd; --win-text: #e0aaff; --loss-text: #9d4edd; --draw-text: #c77dff; }
+
+        /* --- ГЛОБАЛЬНЫЕ СТИЛИ --- */
+        body { 
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            font-size: 19px; 
+            line-height: 1.5;
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container { 
+            max-width: 900px; 
+            margin: 0 auto; 
+            background-color: var(--bg-container); 
+            padding: 40px; 
+            border: 2px solid var(--border-main); 
+            box-shadow: 10px 10px 0px var(--shadow);
+            transition: all 0.3s;
+        }
+
+        /* --- НОВАЯ ШАПКА: FLEX LAYOUT --- */
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center; /* Центрирование по вертикали */
+            border-bottom: 4px solid var(--border-main);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .header-row h1 {
+            margin: 0; /* Убираем отступы, чтобы стояло ровно */
+            padding: 0;
+            border: none;
+            font-size: 2.2em;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+            line-height: 1;
+        }
+
+        .theme-selector-container select {
+            padding: 10px 15px;
+            font-size: 1em;
+            background: var(--input-bg);
+            color: var(--text-main);
+            border: 2px solid var(--border-main);
+            cursor: pointer;
+            font-weight: bold;
+            outline: none;
+            min-width: 250px; /* Чтобы не скакало */
+        }
+
+        h2, h3 {
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            margin-top: 0;
+            color: var(--text-main);
+        }
+
+        h3 { font-size: 1.5em; border-bottom: 2px solid var(--loss-border); margin-top: 40px; padding-bottom: 10px;}
+
+        /* --- ПОЛЯ И КНОПКИ --- */
+        .input-section { display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
+
+        input[type="text"], input[type="number"], input[type="date"] { 
+            flex-grow: 1; padding: 15px; font-size: 1.1em; 
+            border: 2px solid var(--input-border); 
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-weight: bold;
+            transition: border-color 0.2s;
+        }
+        
+        input:focus { outline: none; border-color: var(--border-main); }
+
+        button { 
+            padding: 15px 30px; font-size: 1.1em; font-weight: bold; text-transform: uppercase;
+            cursor: pointer; 
+            background-color: var(--btn-bg); 
+            color: var(--btn-text); 
+            border: 2px solid var(--border-main); 
+            transition: all 0.2s; 
+        }
+
+        button:hover { 
+            background-color: var(--btn-hover-bg); 
+            color: var(--btn-hover-text); 
+        }
+
+        /* --- РЕЗУЛЬТАТЫ --- */
+        #profile-result {
+            font-size: 1.2em; margin-bottom: 20px;
+            background: var(--item-hover);
+            padding: 20px;
+            border-left: 10px solid var(--border-main);
+        }
+
+        .game-list { list-style: none; padding: 0; margin-top: 20px; }
+        
+        .game-item { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 15px 20px; border-bottom: 1px solid var(--loss-border); 
+            font-size: 1em; color: var(--text-main);
+        }
+        
+        .game-item:hover { background-color: var(--item-hover); }
+
+        .win { border-left: 8px solid var(--win-border); }
+        .loss { border-left: 8px solid var(--loss-border); }
+        .draw { border-left: 8px solid var(--draw-border); }
+
+        .game-info { color: var(--draw-text); }
+        .game-info strong { color: var(--text-main); font-size: 1.1em; }
+        
+        .game-result { font-weight: 900; text-transform: uppercase; }
+        .win .game-result { color: var(--win-text); }
+        .loss .game-result { color: var(--loss-text); text-decoration: line-through; }
+        .draw .game-result { color: var(--draw-text); }
+
+        a { color: var(--text-main); text-decoration: underline; font-weight: bold; }
+        a:hover { background-color: var(--border-main); color: var(--bg-container); text-decoration: none; }
+
+        .loader { 
+            border: 6px solid var(--bg-body); 
+            border-top: 6px solid var(--border-main); 
+            border-radius: 50%; width: 40px; height: 40px; 
+            animation: spin 1s linear infinite; margin: 20px auto; 
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .hidden { display: none; }
+        
+        @media (max-width: 650px) {
+            .header-row { flex-direction: column; align-items: flex-start; }
+            .theme-selector-container select { width: 100%; }
+            .input-section { flex-direction: column; }
+            button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER ROW: Заголовок и Выбор темы в одной строке -->
+        <div class="header-row">
+            <h1>Lichess Analytics</h1>
+            <div class="theme-selector-container">
+                <select id="theme-select" onchange="changeTheme(this.value)">
+                    <option value="monochrome">1. Monochrome (Original)</option>
+                    <option value="dark-green">2. Terminal Green (Soft)</option>
+                    <option value="midnight">3. Midnight Blue</option>
+                    <option value="forest">4. Forest Green</option>
+                    <option value="sepia">5. Sepia Paper</option>
+                    <option value="cyberpunk">6. Cyberpunk Neon</option>
+                    <option value="ocean">7. Ocean Breeze</option>
+                    <option value="dracula">8. Dracula Dark</option>
+                    <option value="crimson">9. Crimson Red</option>
+                    <option value="solar-light">10. Solarized Light</option>
+                    <option value="high-contrast">11. High Contrast</option>
+                    <option value="royal">12. Royal Purple</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- БЛОК 1 -->
+        <p><strong>01.</strong> Поиск профиля</p>
+        <div class="input-section">
+            <input type="text" id="username" placeholder="Никнейм (DrNykterstein)">
+            <button onclick="fetchUserData()">Найти</button>
+        </div>
+        <div id="main-loading" class="hidden"><div class="loader"></div></div>
+        <div id="profile-result"></div>
+
+        <!-- БЛОК 2 -->
+        <div id="daily-section" class="hidden">
+            <h3><strong>02.</strong> Игры за день</h3>
+            <div class="input-section">
+                <input type="date" id="daily-date">
+                <button onclick="fetchDailyGames()">Показать список</button>
+            </div>
+            <div id="daily-loading" class="hidden"><div class="loader"></div></div>
+            <div id="daily-results"></div>
+        </div>
+
+        <!-- БЛОК 3 -->
+        <div id="yearly-section" class="hidden">
+            <h3><strong>03.</strong> Итоги года</h3>
+            <div class="input-section">
+                <input type="number" id="year-input" placeholder="Год (2024)">
+                <button onclick="fetchYearlyStats()">Рассчитать</button>
+            </div>
+            <div id="yearly-loading" class="hidden">
+                <div class="loader"></div>
+                <div id="progress-text" style="text-align: center; color: var(--draw-text); font-weight: bold;"></div>
+            </div>
+            <div id="yearly-results" style="padding: 20px; background: var(--input-bg); border: 1px solid var(--loss-border); margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        function changeTheme(themeName) {
+            if (themeName === 'monochrome') {
+                document.body.removeAttribute('data-theme');
+            } else {
+                document.body.setAttribute('data-theme', themeName);
+            }
+        }
+
+        let currentLichessId = null;
+
+        document.getElementById('daily-date').valueAsDate = new Date();
+        document.getElementById('year-input').value = new Date().getFullYear();
+
+        async function fetchUserData() {
+            const rawUsername = document.getElementById('username').value.trim();
+            if (!rawUsername) return alert('Введите никнейм');
+
+            document.getElementById('main-loading').classList.remove('hidden');
+            document.getElementById('profile-result').innerHTML = '';
+            document.getElementById('daily-section').classList.add('hidden');
+            document.getElementById('yearly-section').classList.add('hidden');
+
+            try {
+                const response = await fetch(`https://lichess.org/api/user/${rawUsername}`);
+                if (!response.ok) throw new Error('Игрок не найден');
+                const data = await response.json();
+                
+                currentLichessId = data.id; 
+                
+                const onlineText = data.online ? 'ONLINE' : 'OFFLINE';
+                const onlineStyle = data.online ? 'color: var(--online-color)' : 'color: var(--offline-color)';
+                
+                document.getElementById('profile-result').innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:1.5em; font-weight:900;">${data.username}</span>
+                        <span style="font-size:0.8em; border: 1px solid var(--border-main); padding: 5px 10px; ${onlineStyle}">${onlineText}</span>
+                    </div>
+                    <div style="margin-top:10px; font-size: 0.9em; line-height: 1.8;">
+                        BULLET: <strong>${data.perfs.bullet?.rating || '-'}</strong> &nbsp;|&nbsp;
+                        BLITZ: <strong>${data.perfs.blitz?.rating || '-'}</strong> &nbsp;|&nbsp; 
+                        RAPID: <strong>${data.perfs.rapid?.rating || '-'}</strong> &nbsp;|&nbsp;
+                        CLASSICAL: <strong>${data.perfs.classical?.rating || '-'}</strong> &nbsp;|&nbsp;
+                        960: <strong>${data.perfs.chess960?.rating || '-'}</strong>
+                    </div>
+                `;
+                
+                document.getElementById('daily-section').classList.remove('hidden');
+                document.getElementById('yearly-section').classList.remove('hidden');
+
+            } catch (e) {
+                document.getElementById('profile-result').innerHTML = `<p style="color:var(--loss-text)">Ошибка: ${e.message}</p>`;
+            } finally {
+                document.getElementById('main-loading').classList.add('hidden');
+            }
+        }
+
+        async function fetchDailyGames() {
+            const dateInput = document.getElementById('daily-date').value;
+            if (!dateInput) return alert('Выберите дату');
+            
+            const resultsDiv = document.getElementById('daily-results');
+            resultsDiv.innerHTML = '';
+            document.getElementById('daily-loading').classList.remove('hidden');
+
+            const dateObj = new Date(dateInput);
+            dateObj.setHours(0, 0, 0, 0);
+            const since = dateObj.getTime();
+            dateObj.setHours(23, 59, 59, 999);
+            const until = dateObj.getTime();
+
+            const url = `https://lichess.org/api/games/user/${currentLichessId}?since=${since}&until=${until}&moves=false&opening=false`;
+
+            try {
+                const response = await fetch(url, { headers: { 'Accept': 'application/x-ndjson' } });
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+                let games = [];
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop();
+                    for (const line of lines) if (line) games.push(JSON.parse(line));
+                }
+
+                if (games.length === 0) {
+                    resultsDiv.innerHTML = '<p style="padding:20px; color:var(--draw-text);">Нет игр за эту дату.</p>';
+                } else {
+                    let html = '<ul class="game-list">';
+                    let wins = 0, losses = 0, draws = 0;
+
+                    games.forEach(game => {
+                        const amIWhite = (game.players.white.user?.id === currentLichessId);
+                        let resultClass = 'draw';
+                        let resultText = 'НИЧЬЯ';
+                        
+                        if (game.winner) {
+                            if ((game.winner === 'white' && amIWhite) || (game.winner === 'black' && !amIWhite)) {
+                                resultClass = 'win'; resultText = 'ПОБЕДА'; wins++;
+                            } else {
+                                resultClass = 'loss'; resultText = 'ПОРАЖЕНИЕ'; losses++;
+                            }
+                        } else {
+                            draws++;
+                        }
+
+                        const opponent = amIWhite ? game.players.black.user?.name || 'Аноним' : game.players.white.user?.name || 'Аноним';
+                        const opponentRating = amIWhite ? game.players.black.rating : game.players.white.rating;
+                        const ratingText = opponentRating ? `(${opponentRating})` : '';
+                        const time = new Date(game.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+                        html += `
+                            <li class="game-item ${resultClass}">
+                                <div class="game-info">
+                                    <strong>${time}</strong> <span style="color:var(--draw-text);">vs</span> ${opponent} ${ratingText}
+                                    <div style="font-size:0.8em; color:var(--draw-text); margin-top:5px;">${game.perf} • ${game.speed}</div>
+                                </div>
+                                <div class="game-result">
+                                    ${resultText}
+                                    <br><a href="https://lichess.org/${game.id}" target="_blank" style="font-size:0.7em; font-weight:normal;">ОБЗОР ></a>
+                                </div>
+                            </li>
+                        `;
+                    });
+                    html += '</ul>';
+                    
+                    const summary = `<p style="font-size:1.1em; border-bottom:1px solid var(--border-main); padding-bottom:10px;">Всего игр: <strong>${games.length}</strong> (W: <strong>${wins}</strong> / L: <strong>${losses}</strong> / D: <strong>${draws}</strong>)</p>`;
+                    resultsDiv.innerHTML = summary + html;
+                }
+
+            } catch (e) {
+                resultsDiv.innerHTML = `<p style="color:var(--loss-text)">Ошибка: ${e.message}</p>`;
+            } finally {
+                document.getElementById('daily-loading').classList.add('hidden');
+            }
+        }
+
+        async function fetchYearlyStats() {
+            const year = document.getElementById('year-input').value;
+            const resultsDiv = document.getElementById('yearly-results');
+            const progressText = document.getElementById('progress-text');
+            
+            resultsDiv.innerHTML = '';
+            document.getElementById('yearly-loading').classList.remove('hidden');
+            progressText.textContent = 'Подключение...';
+
+            const since = new Date(`${year}-01-01`).getTime();
+            const until = new Date(`${year}-12-31`).getTime();
+            const url = `https://lichess.org/api/games/user/${currentLichessId}?since=${since}&until=${until}&moves=false&opening=false`;
+
+            let wins = 0, losses = 0, draws = 0, total = 0;
+
+            try {
+                const response = await fetch(url, { headers: { 'Accept': 'application/x-ndjson' } });
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    buffer += decoder.decode(value, { stream: true });
+                    const lines = buffer.split('\n');
+                    buffer = lines.pop();
+
+                    for (const line of lines) {
+                        if (!line) continue;
+                        try {
+                            const game = JSON.parse(line);
+                            total++;
+                            if (total % 100 === 0) progressText.textContent = `Обработано: ${total}`;
+
+                            const amIWhite = (game.players.white.user?.id === currentLichessId);
+                            if (!game.winner) draws++;
+                            else if ((game.winner === 'white' && amIWhite) || (game.winner === 'black' && !amIWhite)) wins++;
+                            else losses++;
+                        } catch(e){}
+                    }
+                }
+                
+                resultsDiv.innerHTML = `
+                    <h4 style="margin-top:0;">ИТОГИ ${year}</h4>
+                    <p style="font-size: 1.5em; font-weight:900;">ВСЕГО ИГР: ${total}</p>
+                    <hr style="border:0; border-top:1px solid var(--loss-border); margin: 20px 0;">
+                    <div style="display:flex; justify-content:space-between;">
+                        <div>ПОБЕДЫ: <strong>${wins}</strong></div>
+                        <div>ПОРАЖЕНИЯ: <strong style="color:var(--draw-text); text-decoration:line-through;">${losses}</strong></div>
+                        <div>НИЧЬИ: <span style="color:var(--draw-text);">${draws}</span></div>
+                    </div>
+                `;
+
+            } catch (e) {
+                resultsDiv.innerHTML = `<p style="color:var(--loss-text)">Ошибка: ${e.message}</p>`;
+            } finally {
+                document.getElementById('yearly-loading').classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
